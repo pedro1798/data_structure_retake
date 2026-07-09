@@ -60,9 +60,11 @@ int main() {
 }
 
 void insert(treePointer *pRoot, treePointer pNode) {
+ /* 큐가 비었다면 노드를 루트로 할당하고 리턴 */
  if(*pRoot == NULL) {
      *pRoot = pNode;
  } else {
+    /* 먼저 들어온 노드가 좌우 자식을 가지면 pop */
     treePointer front = getFront(); 
     if (front->leftChild == NULL) 
         front->leftChild = pNode;
@@ -83,6 +85,7 @@ treePointer createNode(char data) {
     return temp;
 }
 
+/* 데이터를 읽어서 createNode()로 노트 만들어 insert()로 루트에 insert */
 treePointer createComBinTree(FILE *fp) {
     char data;
     while (fscanf(fp, " %c", &data) != EOF) {
