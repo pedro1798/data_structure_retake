@@ -1,0 +1,3 @@
+<<<<<<<<<< infix to postfix >>>>>>>>>>
+infix expression: a*(b+c)*d
+postfix expression: abc+*d*
