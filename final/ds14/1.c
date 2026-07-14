@@ -50,6 +50,7 @@ int main() {
 
     printf("input string(postfix expression) : ");
     while (read<=top) {
+        /* 읽은 순서대로 postfix 표현식 출력 */
         printf("%c", stack[read++]->data);
     }
     printf("\n");
@@ -78,6 +79,7 @@ treePointer createNode(char data) {
 }
 
 void stackFill(FILE *fp) {
+    /* 파일 포인터에서 데이터 읽고 노드로 warpping해 push */
     char data; treePointer node;
     while (fscanf(fp, " %c", &data) != EOF) {
         node = createNode(data);
@@ -86,25 +88,23 @@ void stackFill(FILE *fp) {
     fclose(fp);
 }
 
+/* 중위순회하면 중위표현식으로 출력됨 */
 treePointer createBinTree() {
     char data; 
     treePointer node, temp; 
     int cnt = 0;
 
-    /*
-    while (fscanf(fp, " %c", &data) != EOF) {
-        node = createNode(data);
-        push(node);
-    }*/
-
     treePointer ptr = pop(); 
+    /* 일단 루트 노드를 할당하고 rightChild, leftChild 순으로 할당 */
     node = ptr;
 
     while (top > -1) {
         temp = pop();
         if (!(cnt++ % 2)) {
+            /* right operand 할당 */
             node->rightChild = temp;
         } else {
+            /* left operand 할당 */
             node->leftChild = temp;
             node = node->leftChild;
         }

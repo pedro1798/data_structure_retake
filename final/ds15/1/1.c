@@ -34,7 +34,9 @@ precedence getToken(char *symbol, int *n);
 void printToken(precedence);
 
 int main() {
+    /* infix 입력 */
     FILE *fp1 = fopen("infix.txt", "r");
+    /* 출력 받는 파일 */
     fp2 = fopen("postfix.txt", "w");
     if (!fp1) { fprintf(stderr, "cannot open infix.txt\n"); exit(EXIT_FAILURE); }
     if (!fp2) { fprintf(stderr, "cannot open postfix.txt\n"); exit(EXIT_FAILURE); }
@@ -79,22 +81,25 @@ void stackFull() {
 }
 
 void postfix() {
+    /* infix 를 postfix로 출력 */
     printf("postfix expression: ");
     fputs("postfix expression: ", fp2);
 
     char symbol;
+    /* 토큰 자료형은 우선순위 */ 
     precedence token;
     int n = 0;
     top = 0;
     stack[0] = eos;
 
-    for (token = getToken(&symbol, &n);
-         token != eos;
-         token = getToken(&symbol, &n)) {
+    /* getToken 은 global list expr에서 한 글자씩 읽음 */
+    for (token = getToken(&symbol, &n); /* 초기화 */
+        token != eos; /* 조건식 */
+        token = getToken(&symbol, &n)) {
         if (token == operand) {
             /* 중위표기식에서 operand를 읽으면 그냥 출력 */
-           printf("%c", symbol);
-           fputc(symbol, fp2);
+            printf("%c", symbol);
+            fputc(symbol, fp2);
         }
         else if (token == rparen) {
             /* ')' 를 읽으면 '(' 만날 때 까지 출력 */

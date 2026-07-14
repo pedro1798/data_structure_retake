@@ -3,6 +3,10 @@
  * 본인은 이 소스파일을 다른 사람의 소스를 복사하지 않고 직접 작성하였습니다. 
  */
 
+/*
+ * push, pop 함수가 array를 heap으로 제약한다
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -46,12 +50,15 @@ int main() {
 }
 
 void push(element item, int *n) {
+    /* heap은 1부터 시작, CBT를 array로 관리
+     * parent index * 2 = leftchild index 
+     */
     int i;
     if (HEAP_FULL(*n)) {
         fprintf(stderr, "The heap is full. \n");
         exit(EXIT_FAILURE);
     }
-    /* 우선 배열의 끝에 추가 */
+    /* 우선 배열의 마지막에 추가 */
     i = ++(*n);
     /* root가 아니고 부모보다 클때 */
     while((i != 1) && (item.key > heap[i/2].key)) {
@@ -72,19 +79,26 @@ element pop(int *size) {
         fprintf(stderr, "The heap is empty. \n");
         exit(EXIT_FAILURE);
     }
-    item = heap[1]; /* return할 가장 큰 원소 */
-    /* temp는 가장 작은 값 */
-    temp = heap[(*size)--]; /* index 1부터 시작하므로 후위연산(pop해서 size 1 줄임) */
+    item = heap[1]; /* return할 가장 큰 원소 미리 저장 */
+    /* temp는 가장 마지막 값 [1:size] */
+    temp = heap[(*size)--]; /* 마지막값 할당 후 후위연산(pop해서 1 줄임) */
+
     parent = 1; /* root부터 시작 */
     child = 2; 
+
     while (child <= *size) { /* 범위 안에서 */
-        if ((child+1 <= *size) && /* rightChild가 존재할 때 더 큰 값으로 업데이트 */
-            (heap[child].key < heap[child+1].key))
+        if ((child+1 <= *size) && /* rightChild가 존재할 때*/
+            (heap[child].key < heap[child+1].key)) 
+            /* 더 큰 child의 index로 업데이트 */
             child++;
-        if (temp.key >= heap[child].key) break; /* temp가 자식보다 크면 리턴 */
-        heap[parent] = heap[child]; /* temp가 들어갈 parent 자리에 temp보다 큰 값을 넣음 */
-        parent = child; /* heapify down */
-        child *= 2; /* child로 업데이트한 parent의 leftChild */ 
+        if (temp.key >= heap[child].key) break; /* temp가 자식보다 크면  리턴 */
+        /* parent자리엔 최종적으로 temp 박을거임. 
+         * temp 보다 큰 child가 있으면 걔를 대신 박고 아래로 내려감 
+         */
+
+        heap[parent] = heap[child]; /* 자식중에 더 큰 값을 자기 자리에 박음 */
+        parent = child; /* heapify down, 자기 자리로 올린 차일드 위치로 포커스 */
+        child *= 2; /* child 인덱스 재조정 */
     }
     heap[parent] = temp; /* temp가 두 자식보다 크다면 그 자리에 temp 할당 */
     return item;

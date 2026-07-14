@@ -24,10 +24,11 @@ typedef struct Graph {
 
 Graph* createGraph() {
     Graph *g = (Graph*)malloc(sizeof(Graph));
-    if (!g) {
+    if (!g) { /* malloc error 처리 */
         fprintf(stderr, "graph creation failed\n");
         exit(EXIT_FAILURE);
     }
+    /* 값 초기화 */
     g->num_vertices = 0;
     for (int i = 0; i < MAX_VERTICES; i++) {
         g->active[i] = false;
@@ -47,16 +48,20 @@ void insertVertex(Graph* g, int v) {
         printf("정점 번호 오류");
         return;
     }
+    /* 정점이 이미 존재하면 리턴 */
     if (g->active[v]) {
         return;
     }
+    /* active 리스트로 정점의 유무를 결정 */
     g->active[v] = true;
     g->num_vertices++;
 }
 
 /* 그래프 g에 노드 v1, v2 사이 edge 생성 */
 void insertEdge(char flag, Graph *g, int v1, int v2) {
+    /* flag는 directed, undirected를 결정한다 */
     if (!g->active[v1] || !g->active[v2]) {
+        /* 정점이 하나라도 없다면 리턴 */
         printf("정점이 존재하지 않습니다\n");
         return;
     }
@@ -66,13 +71,14 @@ void insertEdge(char flag, Graph *g, int v1, int v2) {
     /* ::v1->v2:: */
     /* v2 노드를 node1에 할당 */
     node1->vertex = v2; 
-    /* v2는 노드를 v1 인접 리스트 앞에 추가(v1->v2) */ 
+    /* v1의 인접 리스트를 v2노드 뒤에 붙임 (v2->기존 v1 인접리스트) */
     node1->link = g->adj_list[v1]; 
-    /* v2이 맨 앞에 추가된 인접 리스트를 다시 v1에 할당 */
+    /* v2를 v1 인접 리스트 시작점으로 설정(i.e. v1->v2->...*/
     g->adj_list[v1] = node1;
 
     /* undirected면 v2->v2도 연결 */
     if (flag == 'u') {
+        /* ::v2->v1:: */
         node2->vertex = v1;
         node2->link = g->adj_list[v2];
         g->adj_list[v2] = node2;
@@ -81,11 +87,12 @@ void insertEdge(char flag, Graph *g, int v1, int v2) {
 
 void destroyGraph(Graph*g) {
     for (int i = 0; i < MAX_VERTICES; i++) {
-        if (g->active[i]) {
-            GraphNode* curr = g->adj_list[i];
+        if (g->active[i]) { /* 노드가 존재하면 */
+            /* 해당 노드 인접 리스트 포인터 할당 */
+            GraphNode* curr = g->adj_list[i]; 
             while (curr) {
-                GraphNode *temp = curr;
-                curr = curr->link;
+                GraphNode *temp = curr; 
+                curr = curr->link; 
                 free(temp);
             }
         }

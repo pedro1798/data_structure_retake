@@ -3,6 +3,10 @@
  * 본인은 이 소스파일을 다른 사람의 소스를 복사하지 않고 직접 작성하였습니다.
  */
 
+/*
+ * stack 사용, 논리식 연산, makeBinTree(), postorderEval() 주목 
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -94,10 +98,13 @@ treePointer makeBinTree() {
     char symbol;
     precedence token;
 
+    /* postfix 입력을 스택을 사용해 바이너리 트리로 저장한다 */
+    /* (leftchild(operand)) (parent(operator)) (rightchild(operand)) */
     while ((token = getToken(&symbol, &n)) != eos) {
         treePointer node = makeNode(symbol, token);
 
         if (token == operand) {
+            /* 피연산자는 그냥 push */
             push(node);
         } else {
             if (token == bit_not) { 
@@ -110,6 +117,7 @@ treePointer makeBinTree() {
         }
     }
 
+    /* 모든 경우의 수 */
     printf("for all combinations of (a, b, c)...\n");
     for (int a = 1; a >= 0; a--) {
         for (int b = 1; b >= 0; b--) {
@@ -204,9 +212,12 @@ int postorderEval(treePointer node, int a, int b, int c) {
         if (node->character == 'c') return c;
     }
 
+    /* 재귀로 연산 수행 */
+    /* left subtree->right subtree->parent */
     int leftVal = postorderEval(node->leftChild, a, b, c);
     int rightVal = postorderEval(node->rightChild, a, b, c);
 
+    /* 논리연산 수행하고 리턴 */
     switch (node->prec) {
         case bit_not: return !rightVal;     
         case bit_and: return leftVal && rightVal;

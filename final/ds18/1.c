@@ -63,12 +63,9 @@ void insertEdge(Graph *g, int v1, int v2) {
     GraphNode *node1 = (GraphNode*)malloc(sizeof(GraphNode));
     GraphNode *node2 = (GraphNode*)malloc(sizeof(GraphNode));
 
-    /* ::v1->v2:: */
-    /* v2 노드를 node1에 할당 */
+    /* undirected graph */
     node1->vertex = v2; 
-    /* v2는 노드를 v1 인접 리스트 앞에 추가(v1->v2) */ 
     node1->link = g->adj_list[v1]; 
-    /* v2이 맨 앞에 추가된 인접 리스트를 다시 v1에 할당 */
     g->adj_list[v1] = node1;
 
     node2->vertex = v1;
@@ -107,15 +104,18 @@ void printGraph(Graph *g) {
     }
 }
 
+/* v정점에 진입 */
 void dfs(Graph *g, int v) {
     GraphNode *w;
     visited[v] = true;
     printf("%d ", v);
-    for (w = g->adj_list[v]; w; w = w->link) {
+    /* dfs 재귀 */
+    for (w = g->adj_list[v]; w; w = w->link) { 
         if (!visited[w->vertex])
             dfs(g, w->vertex);
     }
 }
+
 int main() {
     FILE *fp = fopen("input.txt", "r");
     if (!fp) {
